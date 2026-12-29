@@ -4,7 +4,8 @@ import { expect, randomIccid, test } from './support/fixtures';
 // Punto 2: la consigna está en LEEME.md.
 
 test('filtra las líneas de Argentina', async ({ page, api }) => {
-  await api.createLine({ iccid: randomIccid(), pais: 'AR', plan: 'BASICO' });
+  const iccid = randomIccid();
+  await api.createLine({ iccid, pais: 'AR', plan: 'BASICO' });
   await api.createLine({ iccid: randomIccid(), pais: 'CL', plan: 'BASICO' });
 
   await page.goto('/');
@@ -22,6 +23,6 @@ test('filtra las líneas de Argentina', async ({ page, api }) => {
 
   // Mientras dice "Cargando…", la tabla sigue mostrando las filas de antes.
   await expect(page.getByRole('status')).toHaveText(/\d+ línea/);
-  await expect(filas).not.toHaveCount(0);
+  await expect(page.getByRole('cell', { name: iccid })).toBeVisible();
   await expect(otherCountryRows).toHaveCount(0);
 });
