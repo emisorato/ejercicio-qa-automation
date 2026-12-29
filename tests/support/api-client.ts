@@ -2,6 +2,7 @@ import { APIRequestContext, APIResponse } from '@playwright/test';
 
 // Los campos y valores en español son los del contrato (LEEME.md).
 export type Country = 'AR' | 'CL' | 'PE';
+export type Currency = 'ARS' | 'CLP' | 'PEN';
 export type Plan = 'BASICO' | 'PLUS';
 export type LineStatus = 'INACTIVA' | 'EN_PROCESO' | 'ACTIVA' | 'SUSPENDIDA';
 export type TargetStatus = 'ACTIVA' | 'SUSPENDIDA';
@@ -19,6 +20,17 @@ export interface NewLine {
 export interface Line extends NewLine {
   id: string;
   estado: LineStatus;
+}
+
+export interface BulkResult {
+  aceptadas: number;
+}
+
+export interface Quote {
+  moneda: Currency;
+  neto: number;
+  impuesto: number;
+  total: number;
 }
 
 export interface ApiError {
@@ -60,7 +72,15 @@ export class ApiClient {
     return this.request.patch(`/api/lineas/${id}/estado`, { headers: this.headers, data: { estado } });
   }
 
+  changeStatusInBulk(ids: string[], estado: TargetStatus): Promise<APIResponse> {
+    return this.request.post('/api/lineas/masivo/estado', { headers: this.headers, data: { ids, estado } });
+  }
+
   deleteLine(id: string): Promise<APIResponse> {
     return this.request.delete(`/api/lineas/${id}`, { headers: this.headers });
+  }
+
+  getQuote(pais: Country, plan: Plan): Promise<APIResponse> {
+    return this.request.get('/api/cotizacion', { headers: this.headers, params: { pais, plan } });
   }
 }
