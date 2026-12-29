@@ -26,8 +26,10 @@ export interface ApiError {
 }
 
 // Usuario de práctica, publicado en LEEME.md. En un proyecto real saldría de los secretos del pipeline.
+export const credentials = { usuario: 'qa', clave: 'qa123' };
+
 export function login(request: APIRequestContext): Promise<APIResponse> {
-  return request.post('/api/sesion', { data: { usuario: 'qa', clave: 'qa123' } });
+  return request.post('/api/sesion', { data: credentials });
 }
 
 // Devuelve la respuesta sin revisarla: cada test decide qué código espera, también cuando prueba un error.
